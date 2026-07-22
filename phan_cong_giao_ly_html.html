@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Công Bố Sứ Vụ - Phân Công Lớp Giáo Lý 2026</title>
+    <title>Công Bố Sứ Vụ - Phân Công Lớp Giáo Lý 2026-2027</title>
     
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
                         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                         'float': 'float 6s ease-in-out infinite',
                         'shimmer': 'shimmer 2.5s linear infinite',
-                        'fade-in': 'fadeIn 1s ease-out forwards',
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
                         'fade-out': 'fadeOut 0.5s ease-out forwards',
                         'slide-up': 'slideUp 0.8s ease-out forwards',
                         'spin-slow': 'spin 8s linear infinite',
@@ -77,6 +77,8 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- html2canvas for image saving -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
         body {
@@ -89,10 +91,10 @@
 
         /* Glassmorphism */
         .glass-card {
-            background: rgba(17, 34, 64, 0.4);
+            background: rgba(17, 34, 64, 0.45);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.25);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.1);
         }
 
@@ -188,6 +190,11 @@
         /* Cinematic Spotlight */
         .spotlight {
             background: radial-gradient(circle at center, transparent 0%, #050B14 80%);
+        }
+
+        /* Toast Animation */
+        .toast-enter {
+            animation: slideUp 0.3s forwards ease-out;
         }
 
         /* Hide Scrollbar */
@@ -299,8 +306,6 @@
             "\"Lúa chín đầy đồng mà thợ gặt lại ít.\" (Mt 9, 37)"
         ];
 
-        // --- COMPONENTS ---
-
         // Particle Background
         const ParticleBackground = () => {
             const canvasRef = useRef(null);
@@ -374,10 +379,20 @@
             const [userData, setUserData] = useState(null);
             const [randomVerse, setRandomVerse] = useState('');
             const [isReady, setIsReady] = useState(false);
+            const [toast, setToast] = useState(null);
+            const [isSaving, setIsSaving] = useState(false);
+            const [showPrayerModal, setShowPrayerModal] = useState(false);
+
+            const cardRef = useRef(null);
 
             useEffect(() => {
                 setRandomVerse(BIBLE_VERSES[Math.floor(Math.random() * BIBLE_VERSES.length)]);
             }, []);
+
+            const showToastNotice = (msg, icon = 'fa-circle-check') => {
+                setToast({ msg, icon });
+                setTimeout(() => setToast(null), 3500);
+            };
 
             const handleStart = () => {
                 setStage('INPUT');
@@ -453,16 +468,147 @@
                     }
                 }());
 
-                // Move to card stage after reveal animation
                 setTimeout(() => {
                     setStage('CARD');
                 }, 4000);
+            };
+
+            // --- CHỨC NĂNG CẦU NGUYỆN ---
+            const handlePray = () => {
+                setShowPrayerModal(true);
+            };
+
+            // --- CHỨC NĂNG CHIA SẺ ---
+            const handleShare = async () => {
+                if (!userData) return;
+                
+                const shareText = `✨ [CÔNG BỐ SỨ VỤ 2026 - 2027]\nHuynh Trưởng: ${userData.name}\nĐã được phân công phục vụ tại: LỚP ${userData.className.toUpperCase()}\nNgành: ${userData.branch} - ${userData.parish}\n\n"${userData.message}"\n\nChung lời cầu nguyện cho một năm học mới nhiều hồng ân!`;
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Công Bố Sứ Vụ Giáo Lý',
+                            text: shareText,
+                            url: window.location.href
+                        });
+                        showToastNotice('Đã chia sẻ thành công!', 'fa-share-nodes');
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            copyTextToClipboard(shareText);
+                        }
+                    }
+                } else {
+                    copyTextToClipboard(shareText);
+                }
+            };
+
+            const copyTextToClipboard = (text) => {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToastNotice('Đã sao chép thông điệp chia sẻ!', 'fa-copy'))
+                        .catch(() => fallbackCopy(text));
+                } else {
+                    fallbackCopy(text);
+                }
+            };
+
+            const fallbackCopy = (text) => {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-9999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToastNotice('Đã sao chép thông điệp chia sẻ!', 'fa-copy');
+                } catch (err) {
+                    showToastNotice('Không thể sao chép tự động.', 'fa-triangle-exclamation');
+                }
+                document.body.removeChild(textArea);
+            };
+
+            // --- CHỨC NĂNG LƯU ẢNH ---
+            const handleSaveImage = async () => {
+                if (!cardRef.current || isSaving) return;
+                setIsSaving(true);
+                showToastNotice('Đang kết xuất hình ảnh chất lượng cao...', 'fa-spinner fa-spin');
+
+                try {
+                    // Small delay to ensure render stability
+                    await new Promise(res => setTimeout(res, 200));
+
+                    const canvas = await html2canvas(cardRef.current, {
+                        backgroundColor: '#050B14',
+                        scale: 2, // Retina scale output
+                        useCORS: true,
+                        logging: false,
+                        allowTaint: true
+                    });
+
+                    const imgData = canvas.toDataURL('image/png');
+                    const link = document.createElement('a');
+                    const cleanName = userData.name.replace(/[^a-zA-Z0-9À-ỹ]/g, '_');
+                    const cleanClass = userData.className.replace(/[^a-zA-Z0-9À-ỹ]/g, '_');
+                    
+                    link.download = `SuVu_${cleanName}_${cleanClass}.png`;
+                    link.href = imgData;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showToastNotice('Đã tải hình ảnh về thiết bị!', 'fa-circle-down');
+                } catch (err) {
+                    console.error("Lỗi khi tạo ảnh:", err);
+                    showToastNotice('Lỗi khi tải ảnh. Bạn có thể chụp lại màn hình.', 'fa-circle-exclamation');
+                } finally {
+                    setIsSaving(false);
+                }
             };
 
             return (
                 <div className="min-h-screen relative flex items-center justify-center overflow-hidden font-sans">
                     <ParticleBackground />
                     <div className="stained-glass-bg"></div>
+
+                    {/* TOAST NOTIFICATION */}
+                    {toast && (
+                        <div className="fixed top-6 z-50 px-6 py-3 rounded-full bg-church-800/95 border border-gold-500/50 text-gold-300 shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center gap-3 toast-enter text-sm font-medium backdrop-blur-md">
+                            <i className={`fa-solid ${toast.icon} text-gold-400`}></i>
+                            <span>{toast.msg}</span>
+                        </div>
+                    )}
+
+                    {/* PRAYER MODAL */}
+                    {showPrayerModal && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+                            <div className="glass-card max-w-md w-full p-6 md:p-8 rounded-2xl border border-gold-500/40 text-center relative">
+                                <button 
+                                    onClick={() => setShowPrayerModal(false)}
+                                    className="absolute top-4 right-4 text-gray-400 hover:text-white text-xl"
+                                >
+                                    <i className="fa-solid fa-xmark"></i>
+                                </button>
+                                <div className="w-16 h-16 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center mx-auto mb-4 text-gold-400 text-2xl">
+                                    <i className="fa-solid fa-hands-praying"></i>
+                                </div>
+                                <h3 className="text-xl font-serif font-bold text-gold-300 mb-3">Lời Cầu Nguyện Sứ Vụ</h3>
+                                <p className="text-gray-300 italic font-serif text-sm leading-relaxed mb-6">
+                                    "Lạy Chúa, xin thương gìn giữ và ban nhiều ân sủng cho con cũng như các em thiếu nhi trong lớp <strong className="text-gold-400 font-sans">{userData?.className}</strong>. Xin cho con biết hy sinh, kiên nhẫn và đồng hành cùng các em bằng một trái tim tràn ngập tình yêu thương."
+                                </p>
+                                <button 
+                                    onClick={() => {
+                                        setShowPrayerModal(false);
+                                        showToastNotice('Cảm ơn bạn đã dâng lời cầu nguyện!', 'fa-heart');
+                                    }}
+                                    className="w-full py-3 rounded-xl bg-gold-500 text-church-900 font-bold hover:bg-gold-400 transition-colors shadow-lg"
+                                >
+                                    A-MEN
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* STAGE 1: LANDING */}
                     {stage === 'LANDING' && (
@@ -516,13 +662,13 @@
 
                                     <button 
                                         type="submit"
-                                        className="w-full py-4 rounded-xl bg-gradient-to-r from-gold-600 to-gold-400 text-church-900 font-bold tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                                        className="w-full py-4 rounded-xl bg-gradient-to-r from-gold-600 to-gold-400 text-church-900 font-bold tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-lg"
                                     >
                                         <i className="fa-solid fa-search"></i>
                                         KHÁM PHÁ
                                     </button>
                                 </form>
-                                <p className="mt-6 text-xs text-gray-500">Mã mẫu để test: CHIENCON, AUNHI, THIEUNHI...</p>
+                                <p className="mt-6 text-xs text-gray-500">Mã mẫu để thử nghiệm: CHIENCON, AUNHI, THIEUNHI...</p>
                             </div>
                         </div>
                     )}
@@ -568,7 +714,7 @@
                     {stage === 'REVEAL' && (
                         <div className="absolute inset-0 bg-black z-50 flex items-center justify-center overflow-hidden">
                             <div className="absolute inset-0 spotlight opacity-80"></div>
-                            <div className="text-center z-10 animate-slide-up scale-150">
+                            <div className="text-center z-10 animate-slide-up scale-120 md:scale-150">
                                 <p className="text-gold-400 text-sm md:text-xl tracking-[0.3em] uppercase mb-4 opacity-80">
                                     Chào mừng bạn đến với
                                 </p>
@@ -582,13 +728,15 @@
                     {/* STAGE 6: RESULT CARD */}
                     {stage === 'CARD' && (
                         <div className="w-full max-w-3xl px-4 py-8 animate-fade-in z-20 h-screen overflow-y-auto pb-24">
-                            <div className="glass-card rounded-3xl overflow-hidden relative mt-8 md:mt-12 border-t-4 border-t-gold-500 shadow-2xl">
-                                
+                            <div 
+                                ref={cardRef} 
+                                className="glass-card rounded-3xl overflow-hidden relative mt-4 md:mt-8 border-t-4 border-t-gold-500 shadow-2xl bg-church-900/90"
+                            >
                                 {/* Decor */}
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-gold-500/10 rounded-bl-full blur-2xl pointer-events-none"></div>
                                 <div className="absolute bottom-0 left-0 w-40 h-40 bg-blue-500/10 rounded-tr-full blur-2xl pointer-events-none"></div>
 
-                                <div className="p-8 md:p-12">
+                                <div className="p-6 md:p-12">
                                     {/* Header */}
                                     <div className="flex flex-col items-center text-center border-b border-gray-700/50 pb-8 mb-8">
                                         <div className={`w-20 h-20 rounded-full bg-church-800 border border-gold-500/30 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(212,175,55,0.2)]`}>
@@ -640,15 +788,28 @@
                                         </button>
                                         
                                         <div className="flex flex-wrap justify-center gap-3 mt-4">
-                                            <ActionButton icon="fa-share-nodes" label="Chia sẻ" />
-                                            <ActionButton icon="fa-download" label="Lưu ảnh" />
-                                            <ActionButton icon="fa-pray" label="Cầu nguyện" />
+                                            <ActionButton 
+                                                onClick={handleShare} 
+                                                icon="fa-share-nodes" 
+                                                label="Chia sẻ" 
+                                            />
+                                            <ActionButton 
+                                                onClick={handleSaveImage} 
+                                                icon={isSaving ? "fa-spinner fa-spin" : "fa-download"} 
+                                                label={isSaving ? "Đang lưu..." : "Lưu ảnh"} 
+                                                disabled={isSaving}
+                                            />
+                                            <ActionButton 
+                                                onClick={handlePray} 
+                                                icon="fa-pray" 
+                                                label="Cầu nguyện" 
+                                            />
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             
-                            <div className="text-center mt-8 text-gray-600 text-xs font-serif">
+                            <div className="text-center mt-8 text-gray-500 text-xs font-serif">
                                 Bắt đầu một năm học thật ý nghĩa. <br/> Ad Maiorem Dei Gloriam.
                             </div>
                         </div>
@@ -669,8 +830,12 @@
             </div>
         );
 
-        const ActionButton = ({ icon, label }) => (
-            <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-church-800/80 border border-gray-600/50 hover:bg-church-700 text-gray-300 hover:text-white transition-colors text-sm">
+        const ActionButton = ({ icon, label, onClick, disabled = false }) => (
+            <button 
+                onClick={onClick}
+                disabled={disabled}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-church-800/80 border border-gray-600/50 hover:bg-church-700 hover:border-gold-500/40 text-gray-200 hover:text-gold-300 transition-all text-sm font-medium shadow-md active:scale-95 disabled:opacity-50"
+            >
                 <i className={`fa-solid ${icon}`}></i> {label}
             </button>
         );
