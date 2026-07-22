@@ -216,88 +216,6 @@
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
 
-        // --- MOCK DATA ---
-        const CLASS_DATA = {
-            "CHIENCON": {
-                name: "Maria Nguyễn Ngọc Anh",
-                className: "Chiên Con I",
-                parish: "Giáo xứ Bình Tuyền",
-                branch: "Chiên Con",
-                branchColor: "text-pink-300",
-                coTeachers: "Anna Lê Thị B, Giuse Trần Văn C",
-                startDate: "Chúa Nhật, 06/09/2026",
-                time: "07:30 - 09:00",
-                room: "Phòng 101, Khu A",
-                icon: "fa-solid fa-sheep",
-                message: "Hãy để trẻ nhỏ đến cùng Thầy."
-            },
-            "AUNHI": {
-                name: "Giuse Phạm Văn Long",
-                className: "Ấu Nhi II",
-                parish: "Giáo xứ Bình Tuyền",
-                branch: "Ấu Nhi",
-                branchColor: "text-green-400",
-                coTeachers: "Maria Vũ Thị D, Phêrô Lê Văn E",
-                startDate: "Chúa Nhật, 06/09/2026",
-                time: "07:30 - 09:00",
-                room: "Phòng 105, Khu B",
-                icon: "fa-solid fa-dove",
-                message: "Như chim non nép mình bóng Chúa."
-            },
-            "THIEUNHI": {
-                name: "Têrêsa Trần Thị Mai",
-                className: "Thiếu Nhi III",
-                parish: "Giáo xứ Bình Tuyền",
-                branch: "Thiếu Nhi",
-                branchColor: "text-blue-400",
-                coTeachers: "Gioan Baotixita Nguyễn F",
-                startDate: "Chúa Nhật, 06/09/2026",
-                time: "09:00 - 10:30",
-                room: "Phòng 202, Khu B",
-                icon: "fa-solid fa-cross",
-                message: "Lớn lên trong ân sủng và bình an."
-            },
-            "NGHIASI": {
-                name: "Phêrô Lê Quang Khải",
-                className: "Nghĩa Sĩ I",
-                parish: "Giáo xứ Bình Tuyền",
-                branch: "Nghĩa Sĩ",
-                branchColor: "text-yellow-500",
-                coTeachers: "Maria Nguyễn Thị G",
-                startDate: "Chúa Nhật, 06/09/2026",
-                time: "09:00 - 10:30",
-                room: "Phòng 301, Khu C",
-                icon: "fa-solid fa-shield-halved",
-                message: "Mặc lấy áo giáp của đức tin."
-            },
-            "HIEPSI": {
-                name: "Antôn Vũ Đại Hải",
-                className: "Hiệp Sĩ",
-                parish: "Giáo xứ Bình Tuyền",
-                branch: "Hiệp Sĩ",
-                branchColor: "text-red-500",
-                coTeachers: "Cha Tuyên Úy",
-                startDate: "Chúa Nhật, 06/09/2026",
-                time: "15:00 - 16:30",
-                room: "Hội Trường Giáo Xứ",
-                icon: "fa-solid fa-khanda",
-                message: "Cầm gươm Thánh Thần là Lời Thiên Chúa."
-            },
-            "DUTRUONG": {
-                name: "Anna Lê Hoàng Yến",
-                className: "Dự Trưởng I",
-                parish: "Giáo xứ Bình Tuyền",
-                branch: "Dự Trưởng",
-                branchColor: "text-orange-500",
-                coTeachers: "Ban Điều Hành Xứ Đoàn",
-                startDate: "Thứ Bảy, 05/09/2026",
-                time: "19:00 - 20:30",
-                room: "Phòng Sinh Hoạt Chung",
-                icon: "fa-solid fa-fire",
-                message: "Lửa thử vàng, gian nan thử sức."
-            }
-        };
-
         const BIBLE_VERSES = [
             "\"Đừng sợ, vì Thầy ở cùng con.\" (Is 41, 10)",
             "\"Hãy ra khơi và thả lưới.\" (Lc 5, 4)",
@@ -399,21 +317,21 @@
             };
 
             const handleCheckCode = async (e) => {
-				e.preventDefault();
-				const upperCode = code.trim().toUpperCase();
-				try {
-					const res = await fetch(`https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA/${upperCode}.json`);
-					const item = await res.json();
-					if (item) {
-						setUserData(item);
-						startLoadingSequence();
-					} else {
-						setError('Mã chưa chính xác. Vui lòng kiểm tra lại.');
-					}
-				} catch(err) {
-					setError('Lỗi kết nối cơ sở dữ liệu.');
-				}
-			};
+                e.preventDefault();
+                const upperCode = code.trim().toUpperCase();
+                try {
+                    const res = await fetch(`https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA/${upperCode}.json`);
+                    const item = await res.json();
+                    if (item) {
+                        setUserData(item);
+                        startLoadingSequence();
+                    } else {
+                        setError('Mã chưa chính xác. Vui lòng kiểm tra lại.');
+                    }
+                } catch(err) {
+                    setError('Lỗi kết nối cơ sở dữ liệu.');
+                }
+            };
 
             const startLoadingSequence = () => {
                 setStage('LOADING');
@@ -534,28 +452,44 @@
                 document.body.removeChild(textArea);
             };
 
-            // --- CHỨC NĂNG LƯU ẢNH ---
+            // --- CHỨC NĂNG LƯU ẢNH (ĐÃ SỬA LỖI OKLCH) ---
             const handleSaveImage = async () => {
                 if (!cardRef.current || isSaving) return;
                 setIsSaving(true);
                 showToastNotice('Đang kết xuất hình ảnh chất lượng cao...', 'fa-spinner fa-spin');
 
                 try {
-                    // Small delay to ensure render stability
-                    await new Promise(res => setTimeout(res, 200));
+                    await new Promise(res => setTimeout(res, 250));
 
                     const canvas = await html2canvas(cardRef.current, {
                         backgroundColor: '#050B14',
                         scale: 2, // Retina scale output
                         useCORS: true,
                         logging: false,
-                        allowTaint: true
+                        allowTaint: true,
+                        onclone: (clonedDoc) => {
+                            // Lọc bỏ hàm màu oklch gây lỗi html2canvas từ style Tailwind CDN
+                            const styleTags = clonedDoc.querySelectorAll('style');
+                            styleTags.forEach(style => {
+                                if (style.textContent && style.textContent.includes('oklch')) {
+                                    style.textContent = style.textContent.replace(/oklch\([^)]+\)/gi, 'rgba(0,0,0,0)');
+                                }
+                            });
+
+                            const allElements = clonedDoc.querySelectorAll('*');
+                            allElements.forEach(el => {
+                                const styleAttr = el.getAttribute('style');
+                                if (styleAttr && styleAttr.includes('oklch')) {
+                                    el.setAttribute('style', styleAttr.replace(/oklch\([^)]+\)/gi, 'rgba(0,0,0,0)'));
+                                }
+                            });
+                        }
                     });
 
                     const imgData = canvas.toDataURL('image/png');
                     const link = document.createElement('a');
-                    const cleanName = userData.name.replace(/[^a-zA-Z0-9À-ỹ]/g, '_');
-                    const cleanClass = userData.className.replace(/[^a-zA-Z0-9À-ỹ]/g, '_');
+                    const cleanName = (userData?.name || 'HuynhTruong').replace(/[^a-zA-Z0-9À-ỹ]/g, '_');
+                    const cleanClass = (userData?.className || 'Lop').replace(/[^a-zA-Z0-9À-ỹ]/g, '_');
                     
                     link.download = `SuVu_${cleanName}_${cleanClass}.png`;
                     link.href = imgData;
