@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Bố Sứ Vụ - Phân Công Lớp Giáo Lý 2026</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        church: {
+                            900: '#050B14',
+                            800: '#0A1526',
+                            700: '#112240',
+                        },
+                        gold: {
+                            300: '#FDE08B',
+                            400: '#F4C430',
+                            500: '#D4AF37',
+                            600: '#AA8C2C',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                        'fade-out': 'fadeOut 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.8s ease-out forwards',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% center' },
+                            '100%': { backgroundPosition: '200% center' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        fadeOut: {
+                            '0%': { opacity: '1' },
+                            '100%': { opacity: '0' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            background-color: #050B14;
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(17, 34, 64, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Gold Shimmer Text */
+        .text-shimmer {
+            background: linear-gradient(
+                90deg,
+                #D4AF37 0%,
+                #FDE08B 20%,
+                #FFF 40%,
+                #FDE08B 60%,
+                #D4AF37 80%,
+                #D4AF37 100%
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Stained Glass effect for background */
+        .stained-glass-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(30, 64, 175, 0.15), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.1), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.1), transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Envelope Styles */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background: #1e1e1e;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 40px rgba(212, 175, 55, 0.2);
+            background: linear-gradient(135deg, #1a2333 0%, #0d131f 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .envelope.open {
+            transform: scale(1.1);
+        }
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(0 0, 50% 55%, 100% 0);
+            background: linear-gradient(180deg, #243147 0%, #172133 100%);
+            transform-origin: top;
+            transition: transform 1s 0.2s, z-index 0s 1s;
+            border-top: 2px solid rgba(212, 175, 55, 0.5);
+        }
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: -1;
+        }
+        .wax-seal {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #a81c1c 40%, #751212 100%);
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffcccc;
+            font-size: 24px;
+            z-index: 10;
+            transition: all 0.5s;
+        }
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(2);
+        }
+
+        /* Cinematic Spotlight */
+        .spotlight {
+            background: radial-gradient(circle at center, transparent 0%, #050B14 80%);
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050B14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- MOCK DATA ---
+        const CLASS_DATA = {
+            "CHIENCON": {
+                name: "Maria Nguyễn Ngọc Anh",
+                className: "Chiên Con I",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Chiên Con",
+                branchColor: "text-pink-300",
+                coTeachers: "Anna Lê Thị B, Giuse Trần Văn C",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "07:30 - 09:00",
+                room: "Phòng 101, Khu A",
+                icon: "fa-solid fa-sheep",
+                message: "Hãy để trẻ nhỏ đến cùng Thầy."
+            },
+            "AUNHI": {
+                name: "Giuse Phạm Văn Long",
+                className: "Ấu Nhi II",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Ấu Nhi",
+                branchColor: "text-green-400",
+                coTeachers: "Maria Vũ Thị D, Phêrô Lê Văn E",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "07:30 - 09:00",
+                room: "Phòng 105, Khu B",
+                icon: "fa-solid fa-dove",
+                message: "Như chim non nép mình bóng Chúa."
+            },
+            "THIEUNHI": {
+                name: "Têrêsa Trần Thị Mai",
+                className: "Thiếu Nhi III",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Thiếu Nhi",
+                branchColor: "text-blue-400",
+                coTeachers: "Gioan Baotixita Nguyễn F",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "09:00 - 10:30",
+                room: "Phòng 202, Khu B",
+                icon: "fa-solid fa-cross",
+                message: "Lớn lên trong ân sủng và bình an."
+            },
+            "NGHIASI": {
+                name: "Phêrô Lê Quang Khải",
+                className: "Nghĩa Sĩ I",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Nghĩa Sĩ",
+                branchColor: "text-yellow-500",
+                coTeachers: "Maria Nguyễn Thị G",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "09:00 - 10:30",
+                room: "Phòng 301, Khu C",
+                icon: "fa-solid fa-shield-halved",
+                message: "Mặc lấy áo giáp của đức tin."
+            },
+            "HIEPSI": {
+                name: "Antôn Vũ Đại Hải",
+                className: "Hiệp Sĩ",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Hiệp Sĩ",
+                branchColor: "text-red-500",
+                coTeachers: "Cha Tuyên Úy",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "15:00 - 16:30",
+                room: "Hội Trường Giáo Xứ",
+                icon: "fa-solid fa-khanda",
+                message: "Cầm gươm Thánh Thần là Lời Thiên Chúa."
+            },
+            "DUTRUONG": {
+                name: "Anna Lê Hoàng Yến",
+                className: "Dự Trưởng I",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Dự Trưởng",
+                branchColor: "text-orange-500",
+                coTeachers: "Ban Điều Hành Xứ Đoàn",
+                startDate: "Thứ Bảy, 05/09/2026",
+                time: "19:00 - 20:30",
+                room: "Phòng Sinh Hoạt Chung",
+                icon: "fa-solid fa-fire",
+                message: "Lửa thử vàng, gian nan thử sức."
+            }
+        };
+
+        const BIBLE_VERSES = [
+            "\"Đừng sợ, vì Thầy ở cùng con.\" (Is 41, 10)",
+            "\"Hãy ra khơi và thả lưới.\" (Lc 5, 4)",
+            "\"Anh em hãy yêu thương nhau như Thầy đã yêu thương anh em.\" (Ga 15, 12)",
+            "\"Ta đã gọi con bằng chính tên con, con là của Ta.\" (Is 43, 1)",
+            "\"Lúa chín đầy đồng mà thợ gặt lại ít.\" (Mt 9, 37)"
+        ];
+
+        // --- COMPONENTS ---
+
+        // Particle Background
+        const ParticleBackground = () => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let particles = [];
+                let animationFrameId;
+
+                const resize = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+
+                window.addEventListener('resize', resize);
+                resize();
+
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = Math.random() * canvas.height;
+                        this.size = Math.random() * 2;
+                        this.speedX = Math.random() * 0.5 - 0.25;
+                        this.speedY = Math.random() * 0.5 - 0.25;
+                        this.opacity = Math.random() * 0.5 + 0.1;
+                    }
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+                    }
+                    draw() {
+                        ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                for (let i = 0; i < 100; i++) {
+                    particles.push(new Particle());
+                }
+
+                const animate = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (let i = 0; i < particles.length; i++) {
+                        particles[i].update();
+                        particles[i].draw();
+                    }
+                    animationFrameId = requestAnimationFrame(animate);
+                };
+
+                animate();
+
+                return () => {
+                    window.removeEventListener('resize', resize);
+                    cancelAnimationFrame(animationFrameId);
+                };
+            }, []);
+
+            return <canvas ref={canvasRef} className="fixed inset-0 z-[-1] pointer-events-none opacity-50"></canvas>;
+        };
+
+        const App = () => {
+            const [stage, setStage] = useState('LANDING'); // LANDING, INPUT, LOADING, ENVELOPE, REVEAL, CARD
+            const [code, setCode] = useState('');
+            const [error, setError] = useState('');
+            const [loadingText, setLoadingText] = useState('');
+            const [userData, setUserData] = useState(null);
+            const [randomVerse, setRandomVerse] = useState('');
+            const [isReady, setIsReady] = useState(false);
+
+            useEffect(() => {
+                setRandomVerse(BIBLE_VERSES[Math.floor(Math.random() * BIBLE_VERSES.length)]);
+            }, []);
+
+            const handleStart = () => {
+                setStage('INPUT');
+            };
+
+            const handleCheckCode = (e) => {
+                e.preventDefault();
+                const upperCode = code.trim().toUpperCase();
+                if (CLASS_DATA[upperCode]) {
+                    setError('');
+                    setUserData(CLASS_DATA[upperCode]);
+                    startLoadingSequence();
+                } else {
+                    setError('Mã chưa chính xác hoặc không tồn tại. Xin vui lòng kiểm tra lại.');
+                }
+            };
+
+            const startLoadingSequence = () => {
+                setStage('LOADING');
+                const steps = [
+                    "Đang tìm kiếm hồ sơ...",
+                    "Xác thực thông tin nhân sự...",
+                    "Tham vấn Ban Điều Hành...",
+                    "Chuẩn bị hành trang sứ vụ...",
+                    "Đừng hồi hộp nhé...",
+                    "Chúng tôi đã tìm thấy!"
+                ];
+                
+                let i = 0;
+                setLoadingText(steps[0]);
+                
+                const interval = setInterval(() => {
+                    i++;
+                    if (i < steps.length) {
+                        setLoadingText(steps[i]);
+                    } else {
+                        clearInterval(interval);
+                        setTimeout(() => setStage('ENVELOPE'), 1000);
+                    }
+                }, 1200);
+            };
+
+            const openEnvelope = () => {
+                document.getElementById('env').classList.add('open');
+                setTimeout(() => {
+                    setStage('REVEAL');
+                    triggerConfetti();
+                }, 1500);
+            };
+
+            const triggerConfetti = () => {
+                const duration = 4000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#D4AF37', '#FDE08B', '#ffffff']
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#D4AF37', '#FDE08B', '#ffffff']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+
+                // Move to card stage after reveal animation
+                setTimeout(() => {
+                    setStage('CARD');
+                }, 4000);
+            };
+
+            return (
+                <div className="min-h-screen relative flex items-center justify-center overflow-hidden font-sans">
+                    <ParticleBackground />
+                    <div className="stained-glass-bg"></div>
+
+                    {/* STAGE 1: LANDING */}
+                    {stage === 'LANDING' && (
+                        <div className="text-center px-4 animate-fade-in z-10">
+                            <div className="mb-6 opacity-80 animate-float">
+                                <i className="fa-solid fa-cross text-4xl text-gold-500"></i>
+                            </div>
+                            <h2 className="text-gold-400 uppercase tracking-[0.3em] text-sm md:text-base font-semibold mb-4">
+                                Năm học Giáo lý 2026 - 2027
+                            </h2>
+                            <h1 className="text-4xl md:text-6xl font-serif font-bold text-white mb-6 text-shimmer leading-tight">
+                                PHÂN CÔNG LỚP<br/>GIÁO LÝ
+                            </h1>
+                            <p className="text-gray-400 italic text-lg mb-12 font-serif">
+                                "Một hành trình mới đang chờ bạn..."
+                            </p>
+                            <button 
+                                onClick={handleStart}
+                                className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-church-900 transition-all duration-200 bg-gold-500 rounded-full hover:bg-gold-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gold-500 shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:shadow-[0_0_30px_rgba(212,175,55,0.6)] hover:scale-105"
+                            >
+                                <span className="tracking-wider">BẮT ĐẦU</span>
+                                <i className="fa-solid fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    )}
+
+                    {/* STAGE 2: INPUT */}
+                    {stage === 'INPUT' && (
+                        <div className="w-full max-w-md px-4 animate-slide-up z-10">
+                            <div className="glass-card rounded-2xl p-8 md:p-10 text-center relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gold-500 to-transparent opacity-50"></div>
+                                <h3 className="text-2xl font-serif text-white mb-2">Nhập Mã Bí Mật</h3>
+                                <p className="text-gray-400 text-sm mb-8">Vui lòng nhập mã cá nhân đã được cung cấp để xem kết quả phân công.</p>
+                                
+                                <form onSubmit={handleCheckCode}>
+                                    <div className="mb-6 relative">
+                                        <input 
+                                            type="text" 
+                                            value={code}
+                                            onChange={(e) => setCode(e.target.value)}
+                                            placeholder="VD: CHIENCON"
+                                            className="w-full bg-church-800/50 border border-gold-500/30 rounded-xl px-5 py-4 text-center text-xl text-white tracking-[0.2em] focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all placeholder:text-gray-600 placeholder:tracking-normal uppercase"
+                                            required
+                                        />
+                                        <i className="fa-solid fa-key absolute right-4 top-1/2 transform -translate-y-1/2 text-gold-500/50"></i>
+                                    </div>
+                                    
+                                    {error && (
+                                        <p className="text-red-400 text-sm mb-6 animate-pulse-slow">{error}</p>
+                                    )}
+
+                                    <button 
+                                        type="submit"
+                                        className="w-full py-4 rounded-xl bg-gradient-to-r from-gold-600 to-gold-400 text-church-900 font-bold tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                                    >
+                                        <i className="fa-solid fa-search"></i>
+                                        KHÁM PHÁ
+                                    </button>
+                                </form>
+                                <p className="mt-6 text-xs text-gray-500">Mã mẫu để test: CHIENCON, AUNHI, THIEUNHI...</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* STAGE 3: LOADING */}
+                    {stage === 'LOADING' && (
+                        <div className="text-center z-10">
+                            <div className="relative w-24 h-24 mx-auto mb-8">
+                                <div className="absolute inset-0 border-t-2 border-r-2 border-gold-500 rounded-full animate-spin"></div>
+                                <div className="absolute inset-2 border-b-2 border-l-2 border-blue-400 rounded-full animate-spin-slow"></div>
+                                <i className="fa-solid fa-cross text-2xl text-white absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></i>
+                            </div>
+                            <h3 className="text-xl md:text-2xl font-serif text-white animate-pulse-slow h-8">
+                                {loadingText}
+                            </h3>
+                        </div>
+                    )}
+
+                    {/* STAGE 4: ENVELOPE */}
+                    {stage === 'ENVELOPE' && (
+                        <div className="text-center z-10 animate-fade-in flex flex-col items-center">
+                            <h3 className="text-2xl font-serif text-white mb-12 animate-pulse-slow">
+                                Sứ vụ của bạn đã sẵn sàng
+                            </h3>
+                            <div className="envelope-wrapper" onClick={openEnvelope}>
+                                <div id="env" className="envelope flex items-center justify-center">
+                                    <div className="flap"></div>
+                                    <div className="wax-seal">
+                                        <i className="fa-solid fa-cross text-xl"></i>
+                                    </div>
+                                    <div className="absolute opacity-20 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                        <i className="fa-solid fa-stamp text-6xl"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p className="mt-12 text-gold-400 text-sm tracking-widest uppercase animate-bounce">
+                                <i className="fa-solid fa-hand-pointer mr-2"></i> Chạm để mở
+                            </p>
+                        </div>
+                    )}
+
+                    {/* STAGE 5: REVEAL */}
+                    {stage === 'REVEAL' && (
+                        <div className="absolute inset-0 bg-black z-50 flex items-center justify-center overflow-hidden">
+                            <div className="absolute inset-0 spotlight opacity-80"></div>
+                            <div className="text-center z-10 animate-slide-up scale-150">
+                                <p className="text-gold-400 text-sm md:text-xl tracking-[0.3em] uppercase mb-4 opacity-80">
+                                    Chào mừng bạn đến với
+                                </p>
+                                <h1 className="text-5xl md:text-8xl font-serif font-bold text-shimmer px-4 leading-tight drop-shadow-[0_0_30px_rgba(212,175,55,0.8)]">
+                                    {userData.className}
+                                </h1>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* STAGE 6: RESULT CARD */}
+                    {stage === 'CARD' && (
+                        <div className="w-full max-w-3xl px-4 py-8 animate-fade-in z-20 h-screen overflow-y-auto pb-24">
+                            <div className="glass-card rounded-3xl overflow-hidden relative mt-8 md:mt-12 border-t-4 border-t-gold-500 shadow-2xl">
+                                
+                                {/* Decor */}
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-gold-500/10 rounded-bl-full blur-2xl pointer-events-none"></div>
+                                <div className="absolute bottom-0 left-0 w-40 h-40 bg-blue-500/10 rounded-tr-full blur-2xl pointer-events-none"></div>
+
+                                <div className="p-8 md:p-12">
+                                    {/* Header */}
+                                    <div className="flex flex-col items-center text-center border-b border-gray-700/50 pb-8 mb-8">
+                                        <div className={`w-20 h-20 rounded-full bg-church-800 border border-gold-500/30 flex items-center justify-center mb-6 shadow-[0_0_15px_rgba(212,175,55,0.2)]`}>
+                                            <i className={`${userData.icon} text-4xl ${userData.branchColor}`}></i>
+                                        </div>
+                                        <h2 className="text-gold-400 font-serif italic text-lg mb-2">Chúc mừng Huynh trưởng</h2>
+                                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">{userData.name}</h1>
+                                        <p className="text-gray-300">Ban Điều Hành trân trọng phân công bạn phục vụ tại:</p>
+                                        <h3 className={`text-4xl md:text-5xl font-serif font-bold mt-4 ${userData.branchColor} drop-shadow-md`}>
+                                            {userData.className}
+                                        </h3>
+                                    </div>
+
+                                    {/* Info Grid */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                        <InfoItem icon="fa-church" label="Giáo xứ" value={userData.parish} />
+                                        <InfoItem icon="fa-layer-group" label="Ngành" value={userData.branch} />
+                                        <InfoItem icon="fa-users" label="Giáo lý viên phụ trách" value={userData.coTeachers} fullWidth />
+                                        <InfoItem icon="fa-calendar-day" label="Khai giảng" value={userData.startDate} />
+                                        <InfoItem icon="fa-clock" label="Giờ học" value={userData.time} />
+                                        <InfoItem icon="fa-map-location-dot" label="Phòng học" value={userData.room} fullWidth />
+                                    </div>
+
+                                    {/* Quote */}
+                                    <div className="bg-church-800/50 rounded-xl p-6 text-center border border-gray-700/50 italic text-gold-300/80 font-serif mb-8 relative">
+                                        <i className="fa-solid fa-quote-left absolute top-4 left-4 text-gray-700 text-2xl"></i>
+                                        <p className="relative z-10 text-lg">"{userData.message}"</p>
+                                    </div>
+                                    <div className="text-center text-sm text-gray-400 mb-8 font-serif">
+                                        {randomVerse}
+                                    </div>
+
+                                    {/* Actions */}
+                                    <div className="flex flex-col items-center gap-4">
+                                        <button 
+                                            onClick={() => setIsReady(true)}
+                                            disabled={isReady}
+                                            className={`w-full max-w-sm py-4 rounded-xl font-bold tracking-wider transition-all duration-500 flex items-center justify-center gap-2 ${
+                                                isReady 
+                                                ? 'bg-green-600/20 text-green-400 border border-green-500/30' 
+                                                : 'bg-gold-500 text-church-900 hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:scale-105'
+                                            }`}
+                                        >
+                                            {isReady ? (
+                                                <><i className="fa-solid fa-check"></i> ĐÃ NHẬN SỨ VỤ</>
+                                            ) : (
+                                                <><i className="fa-solid fa-heart"></i> TÔI SẴN SÀNG NHẬN SỨ VỤ</>
+                                            )}
+                                        </button>
+                                        
+                                        <div className="flex flex-wrap justify-center gap-3 mt-4">
+                                            <ActionButton icon="fa-share-nodes" label="Chia sẻ" />
+                                            <ActionButton icon="fa-download" label="Lưu ảnh" />
+                                            <ActionButton icon="fa-pray" label="Cầu nguyện" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="text-center mt-8 text-gray-600 text-xs font-serif">
+                                Bắt đầu một năm học thật ý nghĩa. <br/> Ad Maiorem Dei Gloriam.
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const InfoItem = ({ icon, label, value, fullWidth = false }) => (
+            <div className={`flex items-start gap-4 ${fullWidth ? 'md:col-span-2' : ''} bg-church-800/30 p-4 rounded-lg border border-gray-700/30 hover:border-gold-500/20 transition-colors`}>
+                <div className="w-10 h-10 rounded-full bg-church-700/50 flex items-center justify-center shrink-0">
+                    <i className={`fa-solid ${icon} text-gold-400`}></i>
+                </div>
+                <div>
+                    <p className="text-xs text-gray-400 uppercase tracking-wider mb-1">{label}</p>
+                    <p className="text-white font-medium">{value}</p>
+                </div>
+            </div>
+        );
+
+        const ActionButton = ({ icon, label }) => (
+            <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-church-800/80 border border-gray-600/50 hover:bg-church-700 text-gray-300 hover:text-white transition-colors text-sm">
+                <i className={`fa-solid ${icon}`}></i> {label}
+            </button>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
