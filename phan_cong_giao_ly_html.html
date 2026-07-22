@@ -398,17 +398,22 @@
                 setStage('INPUT');
             };
 
-            const handleCheckCode = (e) => {
-                e.preventDefault();
-                const upperCode = code.trim().toUpperCase();
-                if (CLASS_DATA[upperCode]) {
-                    setError('');
-                    setUserData(CLASS_DATA[upperCode]);
-                    startLoadingSequence();
-                } else {
-                    setError('Mã chưa chính xác hoặc không tồn tại. Xin vui lòng kiểm tra lại.');
-                }
-            };
+           const handleCheckCode = async (e) => {
+                    e.preventDefault();
+                    const upperCode = code.trim().toUpperCase();
+                    try {
+                        const res = await fetch(`https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA/${upperCode}.json`);
+                        const item = await res.json();
+                        if (item) {
+                            setUserData(item);
+                            startLoadingSequence();
+                        } else {
+                            setError('Mã chưa chính xác. Vui lòng kiểm tra lại.');
+                        }
+                    } catch(err) {
+                        setError('Lỗi kết nối cơ sở dữ liệu.');
+                    }
+                };
 
             const startLoadingSequence = () => {
                 setStage('LOADING');
