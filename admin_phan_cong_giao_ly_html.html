@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Phân Công Lớp Giáo Lý - Đoàn TNTT</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        church: {
+                            900: '#050B14',
+                            800: '#0A1526',
+                            700: '#112240',
+                            600: '#1e3a8a'
+                        },
+                        gold: {
+                            300: '#FDE08B',
+                            400: '#F4C430',
+                            500: '#D4AF37',
+                            600: '#AA8C2C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            background-color: #050B14;
+            color: #E2E8F0;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: rgba(10, 21, 38, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-input {
+            background: rgba(17, 34, 64, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            color: #FFFFFF;
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Gold Shimmer Header */
+        .text-gold-shimmer {
+            background: linear-gradient(90deg, #D4AF37 0%, #FDE08B 50%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050B14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Firebase RTDB Endpoint
+        const DATABASE_URL = "https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA";
+
+        // Mẫu cấu hình chuẩn từng ngành
+        const BRANCH_CONFIGS = {
+            "Chiên Con": {
+                icon: "fa-solid fa-sheep",
+                branchColor: "text-pink-300",
+                badgeBg: "bg-pink-500/10 text-pink-300 border-pink-500/30",
+                message: "Hãy để trẻ nhỏ đến cùng Thầy."
+            },
+            "Ấu Nhi": {
+                icon: "fa-solid fa-dove",
+                branchColor: "text-green-400",
+                badgeBg: "bg-green-500/10 text-green-400 border-green-500/30",
+                message: "Như chim non nép mình bóng Chúa."
+            },
+            "Thiếu Nhi": {
+                icon: "fa-solid fa-cross",
+                branchColor: "text-blue-400",
+                badgeBg: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+                message: "Lớn lên trong ân sủng và bình an."
+            },
+            "Nghĩa Sĩ": {
+                icon: "fa-solid fa-shield-halved",
+                branchColor: "text-yellow-500",
+                badgeBg: "bg-yellow-500/10 text-yellow-500 border-yellow-500/30",
+                message: "Mặc lấy áo giáp của đức tin."
+            },
+            "Hiệp Sĩ": {
+                icon: "fa-solid fa-khanda",
+                branchColor: "text-red-500",
+                badgeBg: "bg-red-500/10 text-red-500 border-red-500/30",
+                message: "Cầm gươm Thánh Thần là Lời Thiên Chúa."
+            },
+            "Dự Trưởng": {
+                icon: "fa-solid fa-fire",
+                branchColor: "text-orange-500",
+                badgeBg: "bg-orange-500/10 text-orange-500 border-orange-500/30",
+                message: "Lửa thử vàng, gian nan thử sức."
+            }
+        };
+
+        const INITIAL_MOCK_DATA = {
+            "CHIENCON": {
+                name: "Maria Nguyễn Ngọc Anh",
+                className: "Chiên Con I",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Chiên Con",
+                branchColor: "text-pink-300",
+                coTeachers: "Anna Lê Thị B, Giuse Trần Văn C",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "07:30 - 09:00",
+                room: "Phòng 101, Khu A",
+                icon: "fa-solid fa-sheep",
+                message: "Hãy để trẻ nhỏ đến cùng Thầy."
+            },
+            "AUNHI": {
+                name: "Giuse Phạm Văn Long",
+                className: "Ấu Nhi II",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Ấu Nhi",
+                branchColor: "text-green-400",
+                coTeachers: "Maria Vũ Thị D, Phêrô Lê Văn E",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "07:30 - 09:00",
+                room: "Phòng 105, Khu B",
+                icon: "fa-solid fa-dove",
+                message: "Như chim non nép mình bóng Chúa."
+            },
+            "THIEUNHI": {
+                name: "Têrêsa Trần Thị Mai",
+                className: "Thiếu Nhi III",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Thiếu Nhi",
+                branchColor: "text-blue-400",
+                coTeachers: "Gioan Baotixita Nguyễn F",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "09:00 - 10:30",
+                room: "Phòng 202, Khu B",
+                icon: "fa-solid fa-cross",
+                message: "Lớn lên trong ân sủng và bình an."
+            },
+            "NGHIASI": {
+                name: "Phêrô Lê Quang Khải",
+                className: "Nghĩa Sĩ I",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Nghĩa Sĩ",
+                branchColor: "text-yellow-500",
+                coTeachers: "Maria Nguyễn Thị G",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "09:00 - 10:30",
+                room: "Phòng 301, Khu C",
+                icon: "fa-solid fa-shield-halved",
+                message: "Mặc lấy áo giáp của đức tin."
+            },
+            "HIEPSI": {
+                name: "Antôn Vũ Đại Hải",
+                className: "Hiệp Sĩ",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Hiệp Sĩ",
+                branchColor: "text-red-500",
+                coTeachers: "Cha Tuyên Úy",
+                startDate: "Chúa Nhật, 06/09/2026",
+                time: "15:00 - 16:30",
+                room: "Hội Trường Giáo Xứ",
+                icon: "fa-solid fa-khanda",
+                message: "Cầm gươm Thánh Thần là Lời Thiên Chúa."
+            },
+            "DUTRUONG": {
+                name: "Anna Lê Hoàng Yến",
+                className: "Dự Trưởng I",
+                parish: "Giáo xứ Bình Tuyền",
+                branch: "Dự Trưởng",
+                branchColor: "text-orange-500",
+                coTeachers: "Ban Điều Hành Xứ Đoàn",
+                startDate: "Thứ Bảy, 05/09/2026",
+                time: "19:00 - 20:30",
+                room: "Phòng Sinh Hoạt Chung",
+                icon: "fa-solid fa-fire",
+                message: "Lửa thử vàng, gian nan thử sức."
+            }
+        };
+
+        const App = () => {
+            const [data, setData] = useState({});
+            const [loading, setLoading] = useState(true);
+            const [submitting, setSubmitting] = useState(false);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedBranchFilter, setSelectedBranchFilter] = useState('ALL');
+            
+            const [toast, setToast] = useState(null);
+            const [editCodeKey, setEditCodeKey] = useState(null); // null = mode Thêm mới, string = mode Sửa
+
+            // Form state
+            const [formData, setFormData] = useState({
+                code: '',
+                name: '',
+                className: '',
+                parish: 'Giáo xứ Bình Tuyền',
+                branch: 'Chiên Con',
+                coTeachers: '',
+                startDate: 'Chúa Nhật, 06/09/2026',
+                time: '07:30 - 09:00',
+                room: 'Phòng 101, Khu A',
+                icon: BRANCH_CONFIGS['Chiên Con'].icon,
+                branchColor: BRANCH_CONFIGS['Chiên Con'].branchColor,
+                message: BRANCH_CONFIGS['Chiên Con'].message
+            });
+
+            // Lấy dữ liệu từ Firebase RTDB
+            const fetchData = async () => {
+                setLoading(true);
+                try {
+                    const res = await fetch(`${DATABASE_URL}.json`);
+                    if (!res.ok) throw new Error('Không thể tải dữ liệu từ Firebase');
+                    const json = await res.json();
+                    setData(json || {});
+                } catch (err) {
+                    showToast('Lỗi khi tải dữ liệu từ Firebase Database', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            useEffect(() => {
+                fetchData();
+            }, []);
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3500);
+            };
+
+            // Tự động thay đổi Icon/Màu sắc/Lời nhắn theo Ngành chọn
+            const handleBranchChange = (branchName) => {
+                const config = BRANCH_CONFIGS[branchName] || BRANCH_CONFIGS['Chiên Con'];
+                setFormData(prev => ({
+                    ...prev,
+                    branch: branchName,
+                    icon: config.icon,
+                    branchColor: config.branchColor,
+                    message: config.message
+                }));
+            };
+
+            // Reset Form
+            const resetForm = () => {
+                setEditCodeKey(null);
+                setFormData({
+                    code: '',
+                    name: '',
+                    className: '',
+                    parish: 'Giáo xứ Bình Tuyền',
+                    branch: 'Chiên Con',
+                    coTeachers: '',
+                    startDate: 'Chúa Nhật, 06/09/2026',
+                    time: '07:30 - 09:00',
+                    room: 'Phòng 101, Khu A',
+                    icon: BRANCH_CONFIGS['Chiên Con'].icon,
+                    branchColor: BRANCH_CONFIGS['Chiên Con'].branchColor,
+                    message: BRANCH_CONFIGS['Chiên Con'].message
+                });
+            };
+
+            // Chọn item để sửa
+            const handleEdit = (codeKey) => {
+                const item = data[codeKey];
+                if (!item) return;
+                setEditCodeKey(codeKey);
+                setFormData({
+                    code: codeKey,
+                    name: item.name || '',
+                    className: item.className || '',
+                    parish: item.parish || 'Giáo xứ Bình Tuyền',
+                    branch: item.branch || 'Chiên Con',
+                    coTeachers: item.coTeachers || '',
+                    startDate: item.startDate || 'Chúa Nhật, 06/09/2026',
+                    time: item.time || '07:30 - 09:00',
+                    room: item.room || '',
+                    icon: item.icon || 'fa-solid fa-cross',
+                    branchColor: item.branchColor || 'text-gold-400',
+                    message: item.message || ''
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // Lưu dữ liệu (Thêm / Cập nhật)
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                const secretCode = formData.code.trim().toUpperCase();
+
+                if (!secretCode) {
+                    showToast('Vui lòng nhập Mã Bí Mật!', 'error');
+                    return;
+                }
+
+                if (!formData.name.trim() || !formData.className.trim()) {
+                    showToast('Vui lòng điền Tên Huynh Trưởng và Tên Lớp!', 'error');
+                    return;
+                }
+
+                setSubmitting(true);
+                const payload = {
+                    name: formData.name.trim(),
+                    className: formData.className.trim(),
+                    parish: formData.parish.trim(),
+                    branch: formData.branch,
+                    branchColor: formData.branchColor,
+                    coTeachers: formData.coTeachers.trim(),
+                    startDate: formData.startDate.trim(),
+                    time: formData.time.trim(),
+                    room: formData.room.trim(),
+                    icon: formData.icon,
+                    message: formData.message.trim()
+                };
+
+                try {
+                    const res = await fetch(`${DATABASE_URL}/${secretCode}.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error('Không thể lưu lên Firebase');
+
+                    showToast(editCodeKey ? `Cập nhật thành công mã [${secretCode}]` : `Thêm mới thành công mã [${secretCode}]`);
+                    fetchData();
+                    resetForm();
+                } catch (err) {
+                    showToast('Lỗi kết nối Firebase khi lưu dữ liệu!', 'error');
+                } finally {
+                    setSubmitting(false);
+                }
+            };
+
+            // Xóa item
+            const handleDelete = async (codeKey) => {
+                if (!window.confirm(`Bạn có chắc chắn muốn xóa mã bí mật [${codeKey}] không?`)) return;
+
+                try {
+                    const res = await fetch(`${DATABASE_URL}/${codeKey}.json`, {
+                        method: 'DELETE'
+                    });
+                    if (!res.ok) throw new Error('Lỗi xóa dữ liệu');
+                    showToast(`Đã xóa thành công mã [${codeKey}]`);
+                    if (editCodeKey === codeKey) resetForm();
+                    fetchData();
+                } catch (err) {
+                    showToast('Xóa thất bại!', 'error');
+                }
+            };
+
+            // Nút Khởi tạo Dữ liệu Mẫu (Seed Data)
+            const handleSeedData = async () => {
+                if (!window.confirm("Thao tác này sẽ ghi đè 6 mã mẫu cơ bản lên Firebase Database. Bạn có muốn tiếp tục?")) return;
+                setLoading(true);
+                try {
+                    const res = await fetch(`${DATABASE_URL}.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(INITIAL_MOCK_DATA)
+                    });
+                    if (!res.ok) throw new Error('Không thể ghi đè');
+                    showToast('Đã khởi tạo 6 mã dữ liệu mẫu thành công!');
+                    fetchData();
+                } catch (err) {
+                    showToast('Lỗi khi nạp dữ liệu mẫu', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            // Lọc dữ liệu hiển thị
+            const filteredKeys = Object.keys(data).filter(key => {
+                const item = data[key];
+                const matchesSearch = key.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    (item.name && item.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                    (item.className && item.className.toLowerCase().includes(searchTerm.toLowerCase()));
+                
+                const matchesBranch = selectedBranchFilter === 'ALL' || item.branch === selectedBranchFilter;
+                return matchesSearch && matchesBranch;
+            });
+
+            return (
+                <div className="min-h-screen pb-20">
+                    {/* Header Bar */}
+                    <header className="border-b border-gold-500/20 bg-church-900/80 backdrop-blur-md sticky top-0 z-40">
+                        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                                    <i className="fa-solid fa-sliders text-xl"></i>
+                                </div>
+                                <div>
+                                    <h1 className="text-xl font-bold font-serif text-gold-shimmer">
+                                        QUẢN TRỊ PHÂN CÔNG GIÁO LÝ
+                                    </h1>
+                                    <p className="text-xs text-gray-400">Đoàn Thiếu Nhi Thánh Thể • Firebase Management System</p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 text-xs">
+                                <button 
+                                    onClick={fetchData} 
+                                    className="px-3 py-2 rounded-lg bg-church-800 border border-gray-700 hover:border-gold-500/50 text-gray-300 flex items-center gap-2 transition-colors"
+                                >
+                                    <i className={`fa-solid fa-rotate ${loading ? 'fa-spin' : ''}`}></i>
+                                    Làm mới
+                                </button>
+                                <button 
+                                    onClick={handleSeedData}
+                                    className="px-3 py-2 rounded-lg bg-gold-500/10 border border-gold-500/30 text-gold-300 hover:bg-gold-500/20 flex items-center gap-2 transition-colors"
+                                >
+                                    <i className="fa-solid fa-database"></i>
+                                    Nạp dữ liệu mẫu
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Toast Notification */}
+                    {toast && (
+                        <div className={`fixed top-20 right-4 z-50 px-5 py-3 rounded-xl border text-sm font-medium shadow-2xl flex items-center gap-3 backdrop-blur-lg animate-bounce ${
+                            toast.type === 'error' 
+                                ? 'bg-red-900/90 border-red-500/50 text-red-200' 
+                                : 'bg-church-800/95 border-gold-500/50 text-gold-300'
+                        }`}>
+                            <i className={`fa-solid ${toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}`}></i>
+                            <span>{toast.message}</span>
+                        </div>
+                    )}
+
+                    <main className="max-w-7xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        
+                        {/* LEFT COLUMN: FORM TẠO/SỬA */}
+                        <div className="lg:col-span-5 flex flex-col gap-6">
+                            <div className="glass-panel p-6 rounded-2xl border-t-2 border-t-gold-500 relative">
+                                <div className="flex items-center justify-between mb-6 border-b border-gray-800 pb-4">
+                                    <h2 className="text-lg font-serif font-bold text-gold-400 flex items-center gap-2">
+                                        <i className={`fa-solid ${editCodeKey ? 'fa-pen-to-square' : 'fa-plus-circle'}`}></i>
+                                        {editCodeKey ? `Chỉnh sửa mã: [${editCodeKey}]` : 'Thêm Phân Công Mới'}
+                                    </h2>
+                                    {editCodeKey && (
+                                        <button 
+                                            onClick={resetForm}
+                                            className="text-xs text-gray-400 hover:text-white underline"
+                                        >
+                                            Hủy chỉnh sửa
+                                        </button>
+                                    )}
+                                </div>
+
+                                <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+                                    {/* Secret Code */}
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gold-300 uppercase tracking-wider mb-1">
+                                            Mã Bí Mật (Secret Code) *
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            value={formData.code}
+                                            onChange={(e) => setFormData({...formData, code: e.target.value.toUpperCase()})}
+                                            disabled={!!editCodeKey}
+                                            placeholder="VD: CHIENCON01"
+                                            className={`w-full px-4 py-2.5 rounded-xl glass-input tracking-widest font-mono font-bold uppercase ${editCodeKey ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                            required
+                                        />
+                                        <span className="text-[11px] text-gray-500 mt-1 block">Mã duy nhất Huynh trưởng dùng để tra cứu kết quả.</span>
+                                    </div>
+
+                                    {/* Name */}
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                            Tên Huynh Trưởng / Dự Trưởng *
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            value={formData.name}
+                                            onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                            placeholder="VD: Maria Nguyễn Văn A"
+                                            className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                            required
+                                        />
+                                    </div>
+
+                                    {/* Branch & Class */}
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                                Ngành *
+                                            </label>
+                                            <select 
+                                                value={formData.branch}
+                                                onChange={(e) => handleBranchChange(e.target.value)}
+                                                className="w-full px-3 py-2.5 rounded-xl glass-input bg-church-800"
+                                            >
+                                                {Object.keys(BRANCH_CONFIGS).map(b => (
+                                                    <option key={b} value={b}>{b}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                                Tên Lớp *
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.className}
+                                                onChange={(e) => setFormData({...formData, className: e.target.value})}
+                                                placeholder="VD: Chiên Con I"
+                                                className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Co-teachers */}
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                            Giáo Lý Viên Cùng Phụ Trách
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            value={formData.coTeachers}
+                                            onChange={(e) => setFormData({...formData, coTeachers: e.target.value})}
+                                            placeholder="VD: Anna Lê Thị B, Giuse Trần Văn C"
+                                            className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                        />
+                                    </div>
+
+                                    {/* Time & Room */}
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                                Giờ Học
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.time}
+                                                onChange={(e) => setFormData({...formData, time: e.target.value})}
+                                                placeholder="07:30 - 09:00"
+                                                className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                                Phòng Học
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.room}
+                                                onChange={(e) => setFormData({...formData, room: e.target.value})}
+                                                placeholder="Phòng 101, Khu A"
+                                                className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Start Date & Parish */}
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                                Ngày Khai Giảng
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.startDate}
+                                                onChange={(e) => setFormData({...formData, startDate: e.target.value})}
+                                                className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                                Giáo Xứ
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.parish}
+                                                onChange={(e) => setFormData({...formData, parish: e.target.value})}
+                                                className="w-full px-4 py-2.5 rounded-xl glass-input"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Message */}
+                                    <div>
+                                        <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                            Thông Điệp Sứ Vụ
+                                        </label>
+                                        <textarea 
+                                            rows="2"
+                                            value={formData.message}
+                                            onChange={(e) => setFormData({...formData, message: e.target.value})}
+                                            className="w-full px-4 py-2 rounded-xl glass-input"
+                                        ></textarea>
+                                    </div>
+
+                                    {/* Submit Buttons */}
+                                    <div className="pt-4 flex gap-3">
+                                        <button 
+                                            type="submit"
+                                            disabled={submitting}
+                                            className="flex-1 py-3 rounded-xl bg-gold-500 text-church-900 font-bold hover:bg-gold-400 transition-colors shadow-lg flex items-center justify-center gap-2"
+                                        >
+                                            <i className={`fa-solid ${submitting ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'}`}></i>
+                                            {editCodeKey ? 'Cập Nhật Firebase' : 'Lưu Vào Firebase'}
+                                        </button>
+                                        {editCodeKey && (
+                                            <button 
+                                                type="button"
+                                                onClick={resetForm}
+                                                className="px-4 py-3 rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors"
+                                            >
+                                                Hủy
+                                            </button>
+                                        )}
+                                    </div>
+                                </form>
+                            </div>
+
+                            {/* LIVE PREVIEW MINI CARD */}
+                            <div className="glass-panel p-5 rounded-2xl border border-gray-800">
+                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                    <i className="fa-solid fa-eye text-gold-400"></i> Xem Trước Thẻ Hiển Thị
+                                </h3>
+                                <div className="bg-church-900/90 rounded-xl p-5 border border-gold-500/20 text-center relative overflow-hidden">
+                                    <div className="w-12 h-12 rounded-full bg-church-800 border border-gold-500/30 flex items-center justify-center mx-auto mb-2">
+                                        <i className={`${formData.icon} text-2xl ${formData.branchColor}`}></i>
+                                    </div>
+                                    <p className="text-xs text-gold-400 italic">Huynh trưởng</p>
+                                    <h4 className="text-lg font-bold text-white mb-1">{formData.name || "Tên Huynh Trưởng"}</h4>
+                                    <span className="text-xs text-gray-400">Phân công tại</span>
+                                    <h5 className={`text-2xl font-serif font-bold ${formData.branchColor} mt-1`}>
+                                        {formData.className || "Lớp Giáo Lý"}
+                                    </h5>
+                                    <p className="text-[11px] text-gray-400 mt-3 italic">"{formData.message}"</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* RIGHT COLUMN: DANH SÁCH DỮ LIỆU & BỘ LỌC */}
+                        <div className="lg:col-span-7 flex flex-col gap-6">
+                            
+                            {/* STATS OVERVIEW */}
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <div className="glass-panel p-4 rounded-xl text-center">
+                                    <p className="text-2xl font-bold text-gold-400">{Object.keys(data).length}</p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-wider mt-1">Tổng Số Mã</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-xl text-center">
+                                    <p className="text-2xl font-bold text-pink-300">
+                                        {Object.values(data).filter(i => i.branch === 'Chiên Con').length}
+                                    </p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-wider mt-1">Chiên Con</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-xl text-center">
+                                    <p className="text-2xl font-bold text-blue-400">
+                                        {Object.values(data).filter(i => i.branch === 'Thiếu Nhi').length}
+                                    </p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-wider mt-1">Thiếu Nhi</p>
+                                </div>
+                                <div className="glass-panel p-4 rounded-xl text-center">
+                                    <p className="text-2xl font-bold text-orange-400">
+                                        {Object.values(data).filter(i => i.branch === 'Dự Trưởng').length}
+                                    </p>
+                                    <p className="text-xs text-gray-400 uppercase tracking-wider mt-1">Dự Trưởng</p>
+                                </div>
+                            </div>
+
+                            {/* SEARCH & FILTER BAR */}
+                            <div className="glass-panel p-4 rounded-2xl flex flex-col sm:flex-row gap-4 items-center justify-between">
+                                <div className="relative w-full sm:w-64">
+                                    <i className="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                                    <input 
+                                        type="text" 
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        placeholder="Tìm mã, tên, lớp..."
+                                        className="w-full pl-9 pr-4 py-2 text-sm rounded-xl glass-input"
+                                    />
+                                </div>
+
+                                <div className="flex gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+                                    <button 
+                                        onClick={() => setSelectedBranchFilter('ALL')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                                            selectedBranchFilter === 'ALL' 
+                                                ? 'bg-gold-500 text-church-900 font-bold' 
+                                                : 'bg-church-800 text-gray-400 hover:text-white'
+                                        }`}
+                                    >
+                                        Tất cả
+                                    </button>
+                                    {Object.keys(BRANCH_CONFIGS).map(b => (
+                                        <button 
+                                            key={b}
+                                            onClick={() => setSelectedBranchFilter(b)}
+                                            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                                                selectedBranchFilter === b 
+                                                    ? 'bg-gold-500 text-church-900 font-bold' 
+                                                    : 'bg-church-800 text-gray-400 hover:text-white'
+                                            }`}
+                                        >
+                                            {b}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* DATA LIST / TABLE */}
+                            <div className="glass-panel rounded-2xl p-6 relative min-h-[400px]">
+                                <h3 className="text-md font-serif font-bold text-white mb-4 flex items-center justify-between">
+                                    <span>Danh Sách Phân Công ({filteredKeys.length})</span>
+                                    <span className="text-xs font-sans text-gray-400">Dữ liệu từ Realtime Database</span>
+                                </h3>
+
+                                {loading ? (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-church-900/50 backdrop-blur-sm rounded-2xl">
+                                        <i className="fa-solid fa-spinner fa-spin text-3xl text-gold-400 mb-2"></i>
+                                        <p className="text-sm text-gray-300">Đang đồng bộ với Firebase...</p>
+                                    </div>
+                                ) : filteredKeys.length === 0 ? (
+                                    <div className="text-center py-16 text-gray-500">
+                                        <i className="fa-solid fa-folder-open text-4xl mb-3 block"></i>
+                                        <p className="text-sm">Chưa có dữ liệu nào phù hợp.</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {filteredKeys.map(codeKey => {
+                                            const item = data[codeKey];
+                                            const branchCfg = BRANCH_CONFIGS[item.branch] || BRANCH_CONFIGS['Chiên Con'];
+
+                                            return (
+                                                <div 
+                                                    key={codeKey}
+                                                    className="p-4 rounded-xl bg-church-800/40 border border-gray-800 hover:border-gold-500/30 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group"
+                                                >
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="w-12 h-12 rounded-xl bg-church-900 border border-gold-500/20 flex items-center justify-center shrink-0">
+                                                            <i className={`${item.icon || branchCfg.icon} text-xl ${item.branchColor || branchCfg.branchColor}`}></i>
+                                                        </div>
+                                                        <div>
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <span className="font-mono text-xs px-2 py-0.5 rounded bg-gold-500/10 text-gold-300 border border-gold-500/20 font-bold">
+                                                                    {codeKey}
+                                                                </span>
+                                                                <span className={`text-[10px] px-2 py-0.5 rounded-full border ${branchCfg.badgeBg}`}>
+                                                                    {item.branch}
+                                                                </span>
+                                                            </div>
+                                                            <h4 className="font-bold text-white text-base">{item.name}</h4>
+                                                            <p className="text-xs text-gray-400">
+                                                                Lớp: <strong className="text-gold-400">{item.className}</strong> • Room: {item.room || 'N/A'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-800">
+                                                        <button 
+                                                            onClick={() => handleEdit(codeKey)}
+                                                            className="px-3 py-1.5 rounded-lg bg-church-700 hover:bg-gold-500 hover:text-church-900 text-gray-300 text-xs transition-colors flex items-center gap-1.5"
+                                                        >
+                                                            <i className="fa-solid fa-pen"></i> Sửa
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => handleDelete(codeKey)}
+                                                            className="px-3 py-1.5 rounded-lg bg-red-950/40 hover:bg-red-600 text-red-300 hover:text-white border border-red-800/40 text-xs transition-colors flex items-center gap-1.5"
+                                                        >
+                                                            <i className="fa-solid fa-trash"></i> Xóa
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* INTEGRATION GUIDE */}
+                            <div className="glass-panel p-5 rounded-2xl border border-blue-500/20 text-xs text-gray-300 space-y-2">
+                                <h4 className="font-bold text-blue-400 flex items-center gap-2 text-sm">
+                                    <i className="fa-solid fa-circle-info"></i> Hướng dẫn kết nối trang "Phan-Cong-Giao-Ly.html" với Firebase
+                                </h4>
+                                <p>Để trang tra cứu công bố sứ vụ tự động lấy dữ liệu từ Firebase thay vì mock data, bạn chỉ cần mở file <code className="text-gold-300 font-mono">Phan-Cong-Giao-Ly.html</code> và thay đổi hàm kiểm tra mã bí mật thành:</p>
+                                <pre className="bg-church-900 p-3 rounded-lg overflow-x-auto text-gold-300 font-mono text-[11px] border border-gray-800">
+{`const handleCheckCode = async (e) => {
+    e.preventDefault();
+    const upperCode = code.trim().toUpperCase();
+    try {
+        const res = await fetch(\`https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA/\${upperCode}.json\`);
+        const item = await res.json();
+        if (item) {
+            setUserData(item);
+            startLoadingSequence();
+        } else {
+            setError('Mã chưa chính xác. Vui lòng kiểm tra lại.');
+        }
+    } catch(err) {
+        setError('Lỗi kết nối cơ sở dữ liệu.');
+    }
+};`}
+                                </pre>
+                            </div>
+                        </div>
+
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
