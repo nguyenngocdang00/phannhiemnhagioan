@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Công Bố Sứ Vụ - Phân Công Lớp Giáo Lý 2026-2027</title>
+    <title>Công Bố Sứ Vụ - Phân Công Lớp Giáo Lý 2026 - 2027</title>
     
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -398,22 +398,22 @@
                 setStage('INPUT');
             };
 
-           const handleCheckCode = async (e) => {
-                    e.preventDefault();
-                    const upperCode = code.trim().toUpperCase();
-                    try {
-                        const res = await fetch(`https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA/${upperCode}.json`);
-                        const item = await res.json();
-                        if (item) {
-                            setUserData(item);
-                            startLoadingSequence();
-                        } else {
-                            setError('Mã chưa chính xác. Vui lòng kiểm tra lại.');
-                        }
-                    } catch(err) {
-                        setError('Lỗi kết nối cơ sở dữ liệu.');
-                    }
-                };
+            const handleCheckCode = async (e) => {
+				e.preventDefault();
+				const upperCode = code.trim().toUpperCase();
+				try {
+					const res = await fetch(`https://suvunhagioan-default-rtdb.asia-southeast1.firebasedatabase.app/CLASS_DATA/${upperCode}.json`);
+					const item = await res.json();
+					if (item) {
+						setUserData(item);
+						startLoadingSequence();
+					} else {
+						setError('Mã chưa chính xác. Vui lòng kiểm tra lại.');
+					}
+				} catch(err) {
+					setError('Lỗi kết nối cơ sở dữ liệu.');
+				}
+			};
 
             const startLoadingSequence = () => {
                 setStage('LOADING');
